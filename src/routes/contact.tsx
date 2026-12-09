@@ -7,7 +7,7 @@ export const Route = createFileRoute("/contact")({
   head: () => ({
     meta: [
       { title: "Contact — JVA Chase Bookkeeping" },
-      { name: "description", content: "Book a free consultation with JVA Chase Bookkeeping. Serving clients nationwide." },
+      { name: "description", content: "Book a free consultation with JVA Chase Bookkeeping in Flower Mound, Texas. Serving clients nationwide." },
       { property: "og:title", content: "Contact JVA Chase" },
       { property: "og:description", content: "Let's get your books in order." },
     ],
@@ -38,21 +38,58 @@ function ContactPage() {
             </p>
             <div className="space-y-5">
               {[
-                { i: <Phone className="h-4 w-4" />, l: "Phone", v: "(555) 555-5555" },
-                { i: <Mail className="h-4 w-4" />, l: "Email", v: "hello@jvachase.com" },
-                { i: <MapPin className="h-4 w-4" />, l: "Serving", v: "Nationwide, remote-first" },
+                {
+                  i: <Phone className="h-4 w-4" />,
+                  l: "Vinod Nair",
+                  v: "(945) 217-7220",
+                  href: "tel:+19452177220",
+                },
+                {
+                  i: <Phone className="h-4 w-4" />,
+                  l: "Ron Dunn",
+                  v: "(972) 697-5173",
+                  href: "tel:+19726975173",
+                },
+                {
+                  i: <Mail className="h-4 w-4" />,
+                  l: "Email",
+                  v: "cbvinod@gmail.com",
+                  href: "mailto:cbvinod@gmail.com",
+                },
+                {
+                  i: <MapPin className="h-4 w-4" />,
+                  l: "Office Address",
+                  v: "6109 Beau Ridge Ct, Flower Mound, TX",
+                },
               ].map((c) => (
                 <div key={c.l} className="flex items-start gap-4">
                   <div className="grid h-10 w-10 place-items-center rounded-lg bg-cream/10 text-accent-soft shrink-0">{c.i}</div>
                   <div>
                     <div className="text-xs uppercase tracking-wider text-cream/60">{c.l}</div>
-                    <div className="font-semibold text-cream">{c.v}</div>
+                    {c.href ? (
+                      <a href={c.href} className="font-semibold text-cream hover:text-accent-soft transition-colors">
+                        {c.v}
+                      </a>
+                    ) : (
+                      <div className="font-semibold text-cream">{c.v}</div>
+                    )}
                   </div>
                 </div>
               ))}
             </div>
+
+            <div className="mt-8 max-w-sm rounded-2xl bg-white/95 px-5 py-4 shadow-elegant border border-white/20">
+              <div className="text-[11px] font-bold uppercase tracking-[0.16em] text-brand-deep/65 mb-2">
+                Strategic Partner
+              </div>
+              <img
+                src="/images/anotherlogo.png"
+                alt="InsPeak"
+                className="h-10 w-auto object-contain"
+              />
+            </div>
             
-            <div className="mt-12 max-w-sm rounded-2xl overflow-hidden shadow-elegant border border-cream/10 relative group">
+            <div className="mt-8 max-w-sm rounded-2xl overflow-hidden shadow-elegant border border-cream/10 relative group">
               <img src="/images/green_revolution.jpg" alt="Dedicated Support" className="w-full h-48 object-cover opacity-80 group-hover:opacity-100 transition-opacity duration-500" />
               <div className="absolute inset-0 bg-brand-deep/30 group-hover:bg-transparent transition-colors duration-500" />
               <div className="absolute bottom-4 left-4 right-4 bg-brand/90 backdrop-blur-md rounded-xl p-3 text-sm text-cream border border-cream/10">
@@ -77,7 +114,7 @@ function ContactPage() {
               )}
               <div className="grid gap-4 sm:grid-cols-2">
                 <Field label="Name" name="name" placeholder="Jane Smith" required />
-                <Field label="Phone" name="phone" placeholder="(555) 555-5555" />
+                <Field label="Phone" name="phone" placeholder="Your phone number" />
               </div>
               <Field label="Email" name="email" placeholder="you@business.com" type="email" required />
               <Field label="Business name" name="business" placeholder="Your Company LLC" />

@@ -3,7 +3,7 @@ import { MessageCircle } from "lucide-react";
 export function WhatsAppButton() {
   return (
     <a
-      href="https://wa.me/15555555555"
+      href="https://wa.me/19452177220"
       target="_blank"
       rel="noopener noreferrer"
       className="fixed bottom-6 right-6 z-[60] grid h-14 w-14 place-items-center rounded-full bg-[#25D366] text-white shadow-elegant transition hover:-translate-y-1 hover:shadow-[0_0_20px_rgba(37,211,102,0.4)] group"

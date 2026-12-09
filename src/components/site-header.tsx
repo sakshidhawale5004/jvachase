@@ -43,11 +43,14 @@ export function SiteHeader() {
       )}
     >
       <div className="mx-auto flex h-[72px] max-w-[1200px] items-center justify-between px-6">
-        <Link to="/" className="flex items-center gap-2.5 font-display text-[1.35rem] font-semibold tracking-tight">
-          <span className="grid h-9 w-9 place-items-center rounded-lg bg-brand-deep text-accent-soft font-display text-base shadow-lg">
-            J
+        <Link to="/" className="inline-flex items-center gap-2.5 group" aria-label="JVA Chase Home">
+          <span className="inline-flex items-center rounded-xl bg-[#07090b] px-3 py-1.5 shadow-sm ring-1 ring-black/15 transition-transform duration-300 group-hover:scale-[1.02]">
+            <img
+              src="/images/websitelogo.png"
+              alt="JVA Chase"
+              className="h-8 w-auto object-contain"
+            />
           </span>
-          JVA Chase<span className="text-accent">.</span>
         </Link>
 
         <nav className="hidden lg:flex items-center gap-7">

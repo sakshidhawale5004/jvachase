@@ -6,14 +6,29 @@ export function SiteFooter() {
       <div className="absolute inset-0 bg-hero-glow opacity-20 pointer-events-none" />
       <div className="mx-auto max-w-[1200px] px-6 relative z-10">
         <div className="grid gap-12 lg:grid-cols-12 pb-16 border-b border-cream/10">
-          <div className="lg:col-span-5">
-            <Link to="/" className="inline-flex items-center gap-2.5 font-display text-2xl font-semibold text-cream mb-6">
-              <span className="grid h-10 w-10 place-items-center rounded-xl bg-accent text-cream shadow-glow">J</span>
-              JVA Chase<span className="text-accent">.</span>
+          <div className="lg:col-span-4">
+            <Link to="/" className="inline-flex items-center mb-6" aria-label="JVA Chase Home">
+              <img
+                src="/images/websitelogo.png"
+                alt="JVA Chase"
+                className="h-11 w-auto object-contain"
+              />
             </Link>
-            <p className="text-cream/60 max-w-sm text-lg leading-relaxed mb-8">
+            <p className="text-cream/60 max-w-sm text-lg leading-relaxed mb-6">
               Clean books. Clear decisions. Bookkeeping that stays tax-ready year-round without the overhead of an in-house team.
             </p>
+            <div className="mb-6">
+              <div className="text-[11px] font-bold uppercase tracking-[0.16em] text-cream/50 mb-2.5">
+                Strategic Partner
+              </div>
+              <div className="inline-flex items-center rounded-xl bg-white/95 px-3.5 py-2 shadow-sm">
+                <img
+                  src="/images/anotherlogo.png"
+                  alt="InsPeak"
+                  className="h-7 w-auto object-contain"
+                />
+              </div>
+            </div>
             <div className="flex gap-4">
               <a href="#" className="h-10 w-10 rounded-full bg-white/5 flex items-center justify-center hover:bg-accent transition-colors">
                 <span className="sr-only">LinkedIn</span>
@@ -45,12 +60,30 @@ export function SiteFooter() {
               <li><Link to="/services/catch-up-cleanup" className="hover:text-accent transition-colors">Catch-Up &amp; Cleanup</Link></li>
             </ul>
           </div>
-          <div className="lg:col-span-2">
+          <div className="lg:col-span-3">
             <h4 className="text-white text-sm font-bold uppercase tracking-wider mb-6">Contact</h4>
             <ul className="space-y-3 text-sm">
-              <li><a href="mailto:hello@jvachase.com" className="hover:text-accent transition-colors">hello@jvachase.com</a></li>
-              <li><a href="tel:5555555555" className="hover:text-accent transition-colors">(555) 555-5555</a></li>
-              <li className="pt-2 text-white/50">Serving clients nationwide</li>
+              <li>
+                <a href="mailto:cbvinod@gmail.com" className="hover:text-accent transition-colors">
+                  cbvinod@gmail.com
+                </a>
+              </li>
+              <li>
+                <div className="text-xs uppercase tracking-wider text-white/50">Vinod Nair</div>
+                <a href="tel:+19452177220" className="hover:text-accent transition-colors">
+                  (945) 217-7220
+                </a>
+              </li>
+              <li>
+                <div className="text-xs uppercase tracking-wider text-white/50">Ron Dunn</div>
+                <a href="tel:+19726975173" className="hover:text-accent transition-colors">
+                  (972) 697-5173
+                </a>
+              </li>
+              <li className="pt-1 text-white/60 leading-relaxed">
+                6109 Beau Ridge Ct<br />
+                Flower Mound, TX
+              </li>
             </ul>
           </div>
         </div>

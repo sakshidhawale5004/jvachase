@@ -213,6 +213,30 @@ function HomePage() {
 
 
 
+      {/* Strategic Partner */}
+      <section className="py-16 bg-background border-t border-border">
+        <div className="mx-auto max-w-[1200px] px-6">
+          <Reveal>
+            <div className="rounded-3xl border border-border bg-card p-8 md:p-10 flex flex-col md:flex-row items-center justify-between gap-8 shadow-sm">
+              <div className="max-w-xl text-center md:text-left">
+                <p className="text-eyebrow mb-2">Strategic Partner</p>
+                <h2 className="font-display text-2xl md:text-3xl mb-2">In association with InsPeak</h2>
+                <p className="text-muted-foreground text-sm md:text-base leading-relaxed">
+                  Working alongside trusted business leadership in Texas to bring clear financial operations and dedicated support to growing companies.
+                </p>
+              </div>
+              <div className="rounded-2xl bg-white border border-border/70 px-7 py-5 shadow-sm shrink-0 flex items-center justify-center">
+                <img
+                  src="/images/anotherlogo.png"
+                  alt="InsPeak"
+                  className="h-12 md:h-14 w-auto object-contain"
+                />
+              </div>
+            </div>
+          </Reveal>
+        </div>
+      </section>
+
       {/* Bento Grid Services Section */}
       <section className="bg-sand py-32 border-y border-border">
         <div className="mx-auto max-w-[1200px] px-6">
