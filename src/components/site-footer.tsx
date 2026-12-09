@@ -71,13 +71,13 @@ export function SiteFooter() {
               <li>
                 <div className="text-xs uppercase tracking-wider text-white/50">Vinod Nair</div>
                 <a href="tel:+19452177220" className="hover:text-accent transition-colors">
-                  (945) 217-7220
+                  9452177220
                 </a>
               </li>
               <li>
                 <div className="text-xs uppercase tracking-wider text-white/50">Ron Dunn</div>
                 <a href="tel:+19726975173" className="hover:text-accent transition-colors">
-                  (972) 697-5173
+                  9726975173
                 </a>
               </li>
               <li className="pt-1 text-white/60 leading-relaxed">

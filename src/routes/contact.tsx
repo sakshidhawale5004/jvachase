@@ -41,13 +41,13 @@ function ContactPage() {
                 {
                   i: <Phone className="h-4 w-4" />,
                   l: "Vinod Nair",
-                  v: "(945) 217-7220",
+                  v: "9452177220",
                   href: "tel:+19452177220",
                 },
                 {
                   i: <Phone className="h-4 w-4" />,
                   l: "Ron Dunn",
-                  v: "(972) 697-5173",
+                  v: "9726975173",
                   href: "tel:+19726975173",
                 },
                 {
