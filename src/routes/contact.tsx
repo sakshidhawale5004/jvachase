@@ -15,8 +15,103 @@ export const Route = createFileRoute("/contact")({
   component: ContactPage,
 });
 
+const CONTACT_EMAIL = "cbvinod@gmail.com";
+const FORMSUBMIT_ENDPOINT = `https://formsubmit.co/ajax/${CONTACT_EMAIL}`;
+
+function buildMailtoHref(fields: {
+  name: string;
+  phone: string;
+  email: string;
+  business: string;
+  message: string;
+}) {
+  const subject = encodeURIComponent(`New Inquiry from ${fields.name || "Website Visitor"} — JVA Chase Bookkeeping`);
+  const body = encodeURIComponent(
+    [
+      `Name: ${fields.name}`,
+      `Phone: ${fields.phone}`,
+      `Email: ${fields.email}`,
+      `Business Name: ${fields.business}`,
+      "",
+      "Message:",
+      fields.message,
+    ].join("\n"),
+  );
+  return `mailto:${CONTACT_EMAIL}?subject=${subject}&body=${body}`;
+}
+
 function ContactPage() {
   const [sent, setSent] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [fallbackMailto, setFallbackMailto] = useState<string | null>(null);
+
+  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const form = e.currentTarget;
+    const fd = new FormData(form);
+    const payload = {
+      name: String(fd.get("name") ?? "").trim(),
+      phone: String(fd.get("phone") ?? "").trim(),
+      email: String(fd.get("email") ?? "").trim(),
+      business: String(fd.get("business") ?? "").trim(),
+      message: String(fd.get("message") ?? "").trim(),
+    };
+
+    setSubmitting(true);
+    setSent(false);
+    setErrorMsg(null);
+    setFallbackMailto(null);
+
+    try {
+      const res = await fetch(FORMSUBMIT_ENDPOINT, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
+        body: JSON.stringify({
+          ...payload,
+          _subject: `New Inquiry from ${payload.name || "Website Visitor"} — JVA Chase Bookkeeping`,
+          _replyto: payload.email,
+          _template: "table",
+          _captcha: "false",
+          _honey: "",
+        }),
+      });
+
+      const data = (await res.json().catch(() => ({}))) as {
+        success?: boolean | string;
+        message?: string;
+      };
+      const isOk = res.ok && (data.success === true || data.success === "true");
+
+      if (isOk) {
+        setSent(true);
+        form.reset();
+        return;
+      }
+
+      const rawMsg = String(data.message ?? "");
+      setFallbackMailto(buildMailtoHref(payload));
+      if (rawMsg.toLowerCase().includes("activat")) {
+        setErrorMsg(
+          `One-time verification is needed: please open the FormSubmit activation email sent to ${CONTACT_EMAIL} and click Activate Form. Or send directly using the email link below.`,
+        );
+      } else {
+        setErrorMsg(
+          rawMsg || `Could not deliver the form automatically. Please send directly to ${CONTACT_EMAIL} using the button below.`,
+        );
+      }
+    } catch {
+      setFallbackMailto(buildMailtoHref(payload));
+      setErrorMsg(
+        `Network error while sending the form. Please send directly to ${CONTACT_EMAIL} using the button below.`,
+      );
+    } finally {
+      setSubmitting(false);
+    }
+  }
   return (
     <section className="relative bg-brand-deep text-cream min-h-[calc(100vh-72px)] overflow-hidden">
       {/* Background glow effects */}
@@ -101,15 +196,25 @@ function ContactPage() {
 
           <Reveal delay={80}>
             <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                setSent(true);
-              }}
+              onSubmit={handleSubmit}
               className="rounded-3xl bg-cream/[0.06] border border-cream/15 p-8 backdrop-blur-sm"
             >
               {sent && (
                 <div className="mb-5 rounded-xl border border-accent-soft/60 bg-accent/20 p-4 text-sm text-cream animate-pop-in">
-                  Thanks — we received your message and will respond within one business day.
+                  Thanks — your message was sent to {CONTACT_EMAIL} and we will respond within one business day.
+                </div>
+              )}
+              {errorMsg && (
+                <div className="mb-5 rounded-xl border border-destructive/60 bg-destructive/20 p-4 text-sm text-cream animate-pop-in space-y-3">
+                  <p>{errorMsg}</p>
+                  {fallbackMailto && (
+                    <a
+                      href={fallbackMailto}
+                      className="inline-flex items-center rounded-full bg-cream text-brand-deep px-4 py-1.5 text-xs font-semibold hover:bg-accent-soft transition-colors"
+                    >
+                      Open in Email App ({CONTACT_EMAIL})
+                    </a>
+                  )}
                 </div>
               )}
               <div className="grid gap-4 sm:grid-cols-2">
@@ -129,9 +234,10 @@ function ContactPage() {
               </div>
               <button
                 type="submit"
-                className="w-full rounded-full bg-accent px-6 py-3.5 text-sm font-semibold text-accent-foreground shadow-glow transition hover:-translate-y-0.5"
+                disabled={submitting}
+                className="w-full rounded-full bg-accent px-6 py-3.5 text-sm font-semibold text-accent-foreground shadow-glow transition hover:-translate-y-0.5 disabled:opacity-60 disabled:cursor-not-allowed disabled:hover:translate-y-0"
               >
-                Send Message
+                {submitting ? "Sending..." : "Send Message"}
               </button>
             </form>
           </Reveal>
