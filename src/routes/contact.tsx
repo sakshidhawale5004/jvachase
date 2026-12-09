@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useState } from "react";
-import { Mail, MapPin, Phone } from "lucide-react";
+import { useRef, useState } from "react";
+import { Mail, MapPin, MessageCircle, Phone } from "lucide-react";
 import { Reveal } from "@/components/reveal";
 
 export const Route = createFileRoute("/contact")({
@@ -15,53 +15,83 @@ export const Route = createFileRoute("/contact")({
   component: ContactPage,
 });
 
+const CONTACT_NAME = "Vinod Nair";
+const CONTACT_PHONE = "9452177220";
+const WHATSAPP_NUMBER = "19452177220";
 const CONTACT_EMAIL = "cbvinod@gmail.com";
 const FORMSUBMIT_ENDPOINT = `https://formsubmit.co/ajax/${CONTACT_EMAIL}`;
 
-function buildMailtoHref(fields: {
+type ContactPayload = {
   name: string;
   phone: string;
   email: string;
   business: string;
   message: string;
-}) {
+};
+
+function extractPayload(form: HTMLFormElement): ContactPayload {
+  const fd = new FormData(form);
+  return {
+    name: String(fd.get("name") ?? "").trim(),
+    phone: String(fd.get("phone") ?? "").trim(),
+    email: String(fd.get("email") ?? "").trim(),
+    business: String(fd.get("business") ?? "").trim(),
+    message: String(fd.get("message") ?? "").trim(),
+  };
+}
+
+function formatInquiryText(fields: ContactPayload) {
+  return [
+    "New Consultation Inquiry — JVA Chase Bookkeeping",
+    "",
+    `Name: ${fields.name}`,
+    `Phone: ${fields.phone || "N/A"}`,
+    `Email: ${fields.email}`,
+    `Business Name: ${fields.business || "N/A"}`,
+    "",
+    "Message:",
+    fields.message || "(No message provided)",
+  ].join("\n");
+}
+
+function buildMailtoHref(fields: ContactPayload) {
   const subject = encodeURIComponent(`New Inquiry from ${fields.name || "Website Visitor"} — JVA Chase Bookkeeping`);
-  const body = encodeURIComponent(
-    [
-      `Name: ${fields.name}`,
-      `Phone: ${fields.phone}`,
-      `Email: ${fields.email}`,
-      `Business Name: ${fields.business}`,
-      "",
-      "Message:",
-      fields.message,
-    ].join("\n"),
-  );
+  const body = encodeURIComponent(formatInquiryText(fields));
   return `mailto:${CONTACT_EMAIL}?subject=${subject}&body=${body}`;
 }
 
+function buildWhatsAppHref(fields: ContactPayload) {
+  return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(formatInquiryText(fields))}`;
+}
+
+function buildSmsHref(fields: ContactPayload) {
+  return `sms:+${WHATSAPP_NUMBER}?body=${encodeURIComponent(formatInquiryText(fields))}`;
+}
+
 function ContactPage() {
+  const formRef = useRef<HTMLFormElement>(null);
   const [sent, setSent] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
-  const [fallbackMailto, setFallbackMailto] = useState<string | null>(null);
+  const [lastPayload, setLastPayload] = useState<ContactPayload | null>(null);
+
+  function handleWhatsAppSend() {
+    const form = formRef.current;
+    if (!form || !form.reportValidity()) return;
+    const payload = extractPayload(form);
+    setLastPayload(payload);
+    window.open(buildWhatsAppHref(payload), "_blank", "noopener,noreferrer");
+  }
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const form = e.currentTarget;
-    const fd = new FormData(form);
-    const payload = {
-      name: String(fd.get("name") ?? "").trim(),
-      phone: String(fd.get("phone") ?? "").trim(),
-      email: String(fd.get("email") ?? "").trim(),
-      business: String(fd.get("business") ?? "").trim(),
-      message: String(fd.get("message") ?? "").trim(),
-    };
+    const payload = extractPayload(form);
 
     setSubmitting(true);
     setSent(false);
     setErrorMsg(null);
-    setFallbackMailto(null);
+    setLastPayload(payload);
 
     try {
       const res = await fetch(FORMSUBMIT_ENDPOINT, {
@@ -93,20 +123,18 @@ function ContactPage() {
       }
 
       const rawMsg = String(data.message ?? "");
-      setFallbackMailto(buildMailtoHref(payload));
       if (rawMsg.toLowerCase().includes("activat")) {
         setErrorMsg(
-          `One-time verification is needed: please open the FormSubmit activation email sent to ${CONTACT_EMAIL} and click Activate Form. Or send directly using the email link below.`,
+          `One-time verification is needed: please open the FormSubmit activation email sent to ${CONTACT_EMAIL} and click Activate Form, or send directly below.`,
         );
       } else {
         setErrorMsg(
-          rawMsg || `Could not deliver the form automatically. Please send directly to ${CONTACT_EMAIL} using the button below.`,
+          rawMsg || `Could not deliver the form automatically. Please send directly to ${CONTACT_NAME} (${CONTACT_PHONE}) or ${CONTACT_EMAIL} below.`,
         );
       }
     } catch {
-      setFallbackMailto(buildMailtoHref(payload));
       setErrorMsg(
-        `Network error while sending the form. Please send directly to ${CONTACT_EMAIL} using the button below.`,
+        `Network error while sending the form. Please send directly to ${CONTACT_NAME} (${CONTACT_PHONE}) or ${CONTACT_EMAIL} below.`,
       );
     } finally {
       setSubmitting(false);
@@ -196,24 +224,65 @@ function ContactPage() {
 
           <Reveal delay={80}>
             <form
+              ref={formRef}
               onSubmit={handleSubmit}
               className="rounded-3xl bg-cream/[0.06] border border-cream/15 p-8 backdrop-blur-sm"
             >
               {sent && (
-                <div className="mb-5 rounded-xl border border-accent-soft/60 bg-accent/20 p-4 text-sm text-cream animate-pop-in">
-                  Thanks — your message was sent to {CONTACT_EMAIL} and we will respond within one business day.
+                <div className="mb-5 rounded-xl border border-accent-soft/60 bg-accent/20 p-4 text-sm text-cream animate-pop-in space-y-3">
+                  <p>
+                    Thanks — your message was sent to {CONTACT_EMAIL} and we will respond within one business day.
+                  </p>
+                  {lastPayload && (
+                    <div className="flex flex-wrap gap-2">
+                      <a
+                        href={buildWhatsAppHref(lastPayload)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 rounded-full bg-[#25D366] text-white px-4 py-1.5 text-xs font-semibold hover:opacity-95 transition-opacity"
+                      >
+                        <MessageCircle className="h-3.5 w-3.5" />
+                        Also Send to {CONTACT_NAME} ({CONTACT_PHONE}) on WhatsApp
+                      </a>
+                      <a
+                        href={buildSmsHref(lastPayload)}
+                        className="inline-flex items-center gap-1.5 rounded-full border border-cream/30 text-cream px-4 py-1.5 text-xs font-semibold hover:bg-cream/10 transition-colors"
+                      >
+                        <Phone className="h-3.5 w-3.5" />
+                        Send SMS ({CONTACT_PHONE})
+                      </a>
+                    </div>
+                  )}
                 </div>
               )}
               {errorMsg && (
                 <div className="mb-5 rounded-xl border border-destructive/60 bg-destructive/20 p-4 text-sm text-cream animate-pop-in space-y-3">
                   <p>{errorMsg}</p>
-                  {fallbackMailto && (
-                    <a
-                      href={fallbackMailto}
-                      className="inline-flex items-center rounded-full bg-cream text-brand-deep px-4 py-1.5 text-xs font-semibold hover:bg-accent-soft transition-colors"
-                    >
-                      Open in Email App ({CONTACT_EMAIL})
-                    </a>
+                  {lastPayload && (
+                    <div className="flex flex-wrap gap-2">
+                      <a
+                        href={buildWhatsAppHref(lastPayload)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 rounded-full bg-[#25D366] text-white px-4 py-1.5 text-xs font-semibold hover:opacity-95 transition-opacity"
+                      >
+                        <MessageCircle className="h-3.5 w-3.5" />
+                        Send to {CONTACT_NAME} ({CONTACT_PHONE}) on WhatsApp
+                      </a>
+                      <a
+                        href={buildSmsHref(lastPayload)}
+                        className="inline-flex items-center gap-1.5 rounded-full border border-cream/30 text-cream px-4 py-1.5 text-xs font-semibold hover:bg-cream/10 transition-colors"
+                      >
+                        <Phone className="h-3.5 w-3.5" />
+                        Send SMS ({CONTACT_PHONE})
+                      </a>
+                      <a
+                        href={buildMailtoHref(lastPayload)}
+                        className="inline-flex items-center rounded-full bg-cream text-brand-deep px-4 py-1.5 text-xs font-semibold hover:bg-accent-soft transition-colors"
+                      >
+                        Open in Email App ({CONTACT_EMAIL})
+                      </a>
+                    </div>
                   )}
                 </div>
               )}
@@ -232,13 +301,23 @@ function ContactPage() {
                   className="w-full rounded-xl bg-cream/10 border border-cream/20 px-4 py-3 text-cream placeholder:text-cream/40 focus:outline-none focus:border-accent-soft resize-none"
                 />
               </div>
-              <button
-                type="submit"
-                disabled={submitting}
-                className="w-full rounded-full bg-accent px-6 py-3.5 text-sm font-semibold text-accent-foreground shadow-glow transition hover:-translate-y-0.5 disabled:opacity-60 disabled:cursor-not-allowed disabled:hover:translate-y-0"
-              >
-                {submitting ? "Sending..." : "Send Message"}
-              </button>
+              <div className="space-y-3">
+                <button
+                  type="submit"
+                  disabled={submitting}
+                  className="w-full rounded-full bg-accent px-6 py-3.5 text-sm font-semibold text-accent-foreground shadow-glow transition hover:-translate-y-0.5 disabled:opacity-60 disabled:cursor-not-allowed disabled:hover:translate-y-0"
+                >
+                  {submitting ? "Sending..." : `Send Message to ${CONTACT_EMAIL}`}
+                </button>
+                <button
+                  type="button"
+                  onClick={handleWhatsAppSend}
+                  className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-[#25D366] px-6 py-3 text-sm font-semibold text-white transition hover:-translate-y-0.5 hover:shadow-[0_0_20px_rgba(37,211,102,0.35)]"
+                >
+                  <MessageCircle className="h-4 w-4" />
+                  Send via WhatsApp to {CONTACT_NAME} ({CONTACT_PHONE})
+                </button>
+              </div>
             </form>
           </Reveal>
         </div>
