@@ -1,4 +1,5 @@
 import { Link } from "@tanstack/react-router";
+import { Mail, MapPin, Phone } from "lucide-react";
 
 export function SiteFooter() {
   return (
@@ -62,27 +63,43 @@ export function SiteFooter() {
           </div>
           <div className="lg:col-span-3">
             <h4 className="text-white text-sm font-bold uppercase tracking-wider mb-6">Contact</h4>
-            <ul className="space-y-3 text-sm">
-              <li>
-                <a href="mailto:cbvinod@gmail.com" className="hover:text-accent transition-colors">
-                  cbvinod@gmail.com
-                </a>
+            <ul className="space-y-4 text-sm">
+              <li className="flex items-start gap-2.5">
+                <Mail className="h-4 w-4 text-accent mt-0.5 shrink-0" />
+                <div>
+                  <div className="text-xs uppercase tracking-wider text-white/50">Email</div>
+                  <a href="mailto:cbvinod@gmail.com" className="text-cream hover:text-accent transition-colors">
+                    cbvinod@gmail.com
+                  </a>
+                </div>
               </li>
-              <li>
-                <div className="text-xs uppercase tracking-wider text-white/50">Vinod Nair</div>
-                <a href="tel:+19452177220" className="hover:text-accent transition-colors">
-                  9452177220
-                </a>
+              <li className="flex items-start gap-2.5">
+                <Phone className="h-4 w-4 text-accent mt-0.5 shrink-0" />
+                <div>
+                  <div className="text-xs uppercase tracking-wider text-white/50">Vinod Nair</div>
+                  <a href="tel:+19452177220" className="text-cream hover:text-accent transition-colors">
+                    9452177220
+                  </a>
+                </div>
               </li>
-              <li>
-                <div className="text-xs uppercase tracking-wider text-white/50">Ron Dunn</div>
-                <a href="tel:+19726975173" className="hover:text-accent transition-colors">
-                  9726975173
-                </a>
+              <li className="flex items-start gap-2.5">
+                <Phone className="h-4 w-4 text-accent mt-0.5 shrink-0" />
+                <div>
+                  <div className="text-xs uppercase tracking-wider text-white/50">Ron Dunn</div>
+                  <a href="tel:+19726975173" className="text-cream hover:text-accent transition-colors">
+                    9726975173
+                  </a>
+                </div>
               </li>
-              <li className="pt-1 text-white/60 leading-relaxed">
-                6109 Beau Ridge Ct<br />
-                Flower Mound, TX
+              <li className="flex items-start gap-2.5">
+                <MapPin className="h-4 w-4 text-accent mt-0.5 shrink-0" />
+                <div>
+                  <div className="text-xs uppercase tracking-wider text-white/50">Office Address</div>
+                  <span className="text-white/75 leading-relaxed">
+                    6109 Beau Ridge Ct<br />
+                    Flower Mound, TX
+                  </span>
+                </div>
               </li>
             </ul>
           </div>
